@@ -6,7 +6,6 @@ and UI theme constants. Auto-creates required directories on import.
 """
 
 from pathlib import Path
-from typing import Dict, Any
 
 # ──────────────────────────────────────────────
 # Base Paths
@@ -71,34 +70,10 @@ ATTENDANCE_COOLDOWN_SECONDS: int = 5  # min seconds between same-student marks
 DUPLICATE_WINDOW: str = "lecture"  # 'lecture' or 'day'
 
 # ──────────────────────────────────────────────
-# UI Theme
-# ──────────────────────────────────────────────
-THEME: Dict[str, Any] = {
-    "bg_primary": "#0E1117",
-    "bg_secondary": "#1A1A2E",
-    "bg_card": "rgba(26, 26, 46, 0.8)",
-    "accent_teal": "#00D4AA",
-    "accent_blue": "#4A90D9",
-    "accent_purple": "#7C3AED",
-    "accent_pink": "#EC4899",
-    "accent_orange": "#F59E0B",
-    "text_primary": "#FFFFFF",
-    "text_secondary": "#94A3B8",
-    "border_color": "rgba(255, 255, 255, 0.1)",
-    "success": "#10B981",
-    "warning": "#F59E0B",
-    "error": "#EF4444",
-    "info": "#3B82F6",
-    "gradient_1": "linear-gradient(135deg, #00D4AA 0%, #4A90D9 100%)",
-    "gradient_2": "linear-gradient(135deg, #7C3AED 0%, #EC4899 100%)",
-    "gradient_3": "linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)",
-}
-
-# ──────────────────────────────────────────────
 # App Info
 # ──────────────────────────────────────────────
 APP_NAME: str = "Presence AI"
-APP_VERSION: str = "1.0.0"
+APP_VERSION: str = "2.0.0"
 APP_DESCRIPTION: str = "AI-Powered Smart Attendance System"
 
 # ──────────────────────────────────────────────

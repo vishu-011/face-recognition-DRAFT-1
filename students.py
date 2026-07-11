@@ -1,34 +1,45 @@
 import streamlit as st
 from database import DatabaseManager
 from utils.helpers import generate_student_id
-from camera import render_registration_capture
+from modules.camera_feed import render_registration_capture
+from components.ui import ui_section_header, ui_card_header
 
 def render_students_page(db: DatabaseManager):
-    """Render the student registration and dataset capture page."""
-    st.markdown("## 👨‍🎓 Student Management")
-    st.markdown('<div class="page-subtitle">Register new students and capture their face data.</div>', unsafe_allow_html=True)
-    st.markdown("<br>", unsafe_allow_html=True)
+    """Render the student registration page (split view)."""
+    ui_section_header("Student Registration", "Register new students and capture their facial dataset.")
     
-    tab1, tab2 = st.tabs(["📝 Register", "📷 Capture Dataset"])
+    # Check if a student was just registered so we can show capture UI
+    if "current_registered_student" not in st.session_state:
+        st.session_state["current_registered_student"] = None
+        
+    col_left, col_right = st.columns([1, 1.2], gap="large")
     
-    with tab1:
-        st.markdown("#### Personal & Academic Details")
+    with col_left:
+        st.markdown(ui_card_header("Registration Form", "users"), unsafe_allow_html=True)
+        st.markdown("<div class='saas-card'>", unsafe_allow_html=True)
+        
         with st.form("registration_form"):
-            col1, col2 = st.columns(2)
-            with col1:
-                name = st.text_input("Full Name *", placeholder="John Doe")
-                department = st.selectbox("Department *", ["Computer Science", "Electronics", "Mechanical", "Civil"])
-                email = st.text_input("Email", placeholder="student@university.edu")
-            with col2:
-                roll_number = st.text_input("Roll Number *", placeholder="CS2026")
+            st.markdown("##### Basic Information")
+            name = st.text_input("Full Name *", placeholder="John Doe")
+            email = st.text_input("Email", placeholder="student@university.edu")
+            
+            st.markdown("<hr style='margin: 16px 0;'>", unsafe_allow_html=True)
+            st.markdown("##### Academic Information")
+            department = st.selectbox("Department *", ["Computer Science", "Electronics", "Mechanical", "Civil"])
+            roll_number = st.text_input("Roll Number *", placeholder="CS2026")
+            
+            col_a, col_b = st.columns(2)
+            with col_a:
                 semester = st.number_input("Semester", min_value=1, max_value=8, value=1)
+            with col_b:
                 section = st.selectbox("Section", ["A", "B", "C"])
                 
-            submitted = st.form_submit_button("Register Student", type="primary")
+            st.markdown("<br>", unsafe_allow_html=True)
+            submitted = st.form_submit_button("Register Student", type="primary", use_container_width=True, icon=":material/person_add:")
             
             if submitted:
                 if not name or not roll_number:
-                    st.error("Name and Roll Number are required.")
+                    st.error("Name and Roll Number are required.", icon=":material/error:")
                 else:
                     counter = db.generate_next_student_id(department)
                     student_id = generate_student_id(department, counter)
@@ -39,25 +50,40 @@ def render_students_page(db: DatabaseManager):
                     )
                     
                     if success:
-                        st.success(f"Registered {name} successfully! (ID: {student_id})")
-                        st.info("Please proceed to the 'Capture Dataset' tab.")
+                        st.session_state["current_registered_student"] = {
+                            "id": student_id,
+                            "name": name,
+                            "dept": department
+                        }
+                        st.success(f"Registered {name} successfully! (ID: {student_id})", icon=":material/check_circle:")
                         
-    with tab2:
-        students = db.get_all_students()
-        if not students:
-            st.info("No students registered yet. Register a student first.")
+        st.markdown("</div>", unsafe_allow_html=True)
+        
+    with col_right:
+        st.markdown(ui_card_header("Facial Dataset Capture", "camera"), unsafe_allow_html=True)
+        st.markdown("<div class='saas-card'>", unsafe_allow_html=True)
+        
+        curr_student = st.session_state["current_registered_student"]
+        if not curr_student:
+            st.info("Fill out the registration form on the left to activate camera capture.", icon=":material/info:")
+            st.markdown("""
+            <div style="height: 300px; background: #F1F5F9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #94A3B8; border: 2px dashed #CBD5E1;">
+                <div style="text-align: center;">
+                    <span style="font-size: 2rem;">📷</span><br>
+                    Camera Offline
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
         else:
-            options = {f"{s['name']} ({s['student_id']})": s for s in students}
-            selected_label = st.selectbox("Select Student", list(options.keys()))
-            selected_student = options[selected_label]
-            
-            st.markdown(f"**Current Images:** {selected_student['image_count']}")
+            st.success(f"Ready to capture faces for **{curr_student['name']}**", icon=":material/check_circle:")
             num_images = st.slider("Images to Capture", 10, 100, 50)
             
             render_registration_capture(
                 db, 
-                selected_student['student_id'], 
-                selected_student['department'], 
-                selected_student['name'],
+                curr_student['id'], 
+                curr_student['dept'], 
+                curr_student['name'],
                 num_images=num_images
             )
+            
+        st.markdown("</div>", unsafe_allow_html=True)

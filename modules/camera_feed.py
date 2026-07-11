@@ -3,56 +3,30 @@ import cv2
 import time
 import numpy as np
 from pathlib import Path
-from recognition import FaceRecognizer
+from recognition import get_face_recognizer
 from database import DatabaseManager
 from utils.helpers import get_dataset_path, get_time_str, get_date_str
+from components.ui import ui_section_header, ui_card_header
 
-def render_camera_test():
-    """Simple UI to test YOLOv8 face detection."""
-    st.markdown("## 📷 Live Camera Test")
-    st.markdown("Test the YOLOv8 face detection and recognition pipeline.")
-    
-    col1, col2 = st.columns([3, 1])
-    
-    with col1:
-        frame_window = st.image([])
-    
-    with col2:
-        st.markdown("#### Metrics")
-        fps_metric = st.empty()
-        faces_metric = st.empty()
-        status_metric = st.empty()
-        
-    start_btn = st.button("Start Camera Feed", type="primary")
-    
-    if start_btn:
-        run_camera_feed(frame_window, fps_metric, faces_metric, status_metric, mode="test")
+
 
 def render_registration_capture(db: DatabaseManager, student_id: str, dept: str, name: str, num_images: int = 50):
-    """Capture training data for a new student."""
-    st.markdown(f"### Capture Dataset for {name}")
-    
-    col1, col2 = st.columns([3, 1])
-    
-    with col1:
-        frame_window = st.image([])
-        progress_bar = st.progress(0)
-    
-    with col2:
-        st.info("Please look at the camera. Turn your head slightly to capture different angles.")
-        status_text = st.empty()
+    """Capture training data for a new student (called from students.py)."""
+    frame_window = st.image([])
+    progress_bar = st.progress(0)
+    status_text = st.empty()
         
-    if st.button("📸 Start Capture", type="primary", use_container_width=True):
+    if st.button("Start Capture", type="primary", use_container_width=True, icon=":material/photo_camera:"):
         dataset_path = get_dataset_path(dept, student_id)
         
-        recognizer = FaceRecognizer()
+        recognizer = get_face_recognizer()
         cap = cv2.VideoCapture(0)
         
         captured = 0
         while captured < num_images:
             ret, frame = cap.read()
             if not ret:
-                st.error("Camera failed.")
+                st.error("Camera failed.", icon=":material/error:")
                 break
                 
             faces = recognizer.detect_faces(frame)
@@ -60,7 +34,7 @@ def render_registration_capture(db: DatabaseManager, student_id: str, dept: str,
             
             # Draw boxes
             for (x, y, w, h, conf) in faces:
-                cv2.rectangle(display, (x, y), (x+w, y+h), (0, 255, 0), 2)
+                cv2.rectangle(display, (x, y), (x+w, y+h), (37, 99, 235), 2) # Primary blue
                 
             if len(faces) == 1:
                 # Good frame, save the face
@@ -80,31 +54,15 @@ def render_registration_capture(db: DatabaseManager, student_id: str, dept: str,
             
         cap.release()
         db.update_student_dataset(student_id, captured, str(dataset_path))
-        st.success(f"Successfully captured {captured} images!")
-
-def render_attendance_feed(db: DatabaseManager):
-    """Live attendance marking feed."""
-    st.markdown("## ✅ Live Attendance")
-    
-    col1, col2 = st.columns([3, 1])
-    
-    with col1:
-        frame_window = st.image([])
-        
-    with col2:
-        st.markdown("#### Recent Logs")
-        log_placeholder = st.container()
-        
-    if st.button("Start Attendance", type="primary"):
-        run_camera_feed(frame_window, None, None, None, mode="attendance", db=db, log_ui=log_placeholder)
+        st.success(f"Successfully captured {captured} images!", icon=":material/check_circle:")
 
 def run_camera_feed(frame_window, fps_ui, faces_ui, status_ui, mode="test", db=None, log_ui=None):
     """Generic camera loop handling YOLO detection and recognition."""
-    recognizer = FaceRecognizer()
+    recognizer = get_face_recognizer()
     cap = cv2.VideoCapture(0)
     
     if not cap.isOpened():
-        st.error("Cannot open camera.")
+        st.error("Cannot open camera.", icon=":material/error:")
         return
         
     prev_time = time.time()
@@ -126,7 +84,7 @@ def run_camera_feed(frame_window, fps_ui, faces_ui, status_ui, mode="test", db=N
             sid = res["student_id"]
             conf = res["recognition_conf"]
             
-            color = (0, 255, 0) if sid != "Unknown" else (0, 0, 255)
+            color = (34, 197, 94) if sid != "Unknown" else (239, 68, 68) # Tailwind green/red
             cv2.rectangle(display, (x, y), (x+w, y+h), color, 2)
             cv2.putText(display, f"{sid} {conf:.2f}", (x, max(0, y-10)), 
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
@@ -141,14 +99,14 @@ def run_camera_feed(frame_window, fps_ui, faces_ui, status_ui, mode="test", db=N
                     marked = db.log_attendance(date_str, time_str, sid, student["name"], confidence=conf)
                     if marked and log_ui:
                         with log_ui:
-                            st.success(f"{student['name']} marked present!")
+                            st.success(f"{student['name']} marked present!", icon=":material/check_circle:")
         
         # UI Updates
         frame_window.image(cv2.cvtColor(display, cv2.COLOR_BGR2RGB))
         
         if mode == "test":
-            fps_ui.metric("FPS", f"{fps:.1f}")
-            faces_ui.metric("Faces Detected", len(results))
-            status_ui.metric("Status", "Running")
+            fps_ui.metric(":material/speed: FPS", f"{fps:.1f}")
+            faces_ui.metric(":material/face: Faces Detected", len(results))
+            status_ui.metric(":material/dns: YOLO Status", "Running")
             
         time.sleep(0.05)

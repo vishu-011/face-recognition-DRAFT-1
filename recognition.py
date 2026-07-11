@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Optional, List, Tuple
 from ultralytics import YOLO
 import joblib
+import streamlit as st
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -164,3 +165,8 @@ def build_cnn_model(num_classes: int) -> tf.keras.Model:
     model = tf.keras.Model(inputs=inputs, outputs=outputs)
     model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
     return model
+
+@st.cache_resource
+def get_face_recognizer():
+    return FaceRecognizer()
+
