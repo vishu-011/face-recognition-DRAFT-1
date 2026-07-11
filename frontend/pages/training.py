@@ -8,7 +8,10 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import plotly.express as px
-import tensorflow as tf
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import TensorDataset, DataLoader
 import joblib
 import json
 import cv2
@@ -134,40 +137,80 @@ def _train_classifier(db: DatabaseManager, epochs: int, batch_size: int,
         X, y, test_size=0.2, stratify=y, random_state=42
     )
 
-    model = build_cnn_model(num_classes)
+    device = torch.device("cpu")
+    model = build_cnn_model(num_classes).to(device)
+
+    # Convert numpy HWC to torch CHW tensors
+    X_train_t = torch.from_numpy(X_train).permute(0, 3, 1, 2)
+    y_train_t = torch.from_numpy(y_train).long()
+    X_val_t = torch.from_numpy(X_val).permute(0, 3, 1, 2)
+    y_val_t = torch.from_numpy(y_val).long()
+
+    train_ds = TensorDataset(X_train_t, y_train_t)
+    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
+
+    criterion = nn.CrossEntropyLoss()
+    optimizer = optim.Adam(model.parameters(), lr=0.001)
+
     logs_data = []
 
-    class StreamlitCallback(tf.keras.callbacks.Callback):
-        def on_epoch_end(self, epoch, logs=None):
-            pct = 0.2 + (0.8 * ((epoch + 1) / epochs))
-            progress_bar.progress(pct)
-            status_text.markdown(
-                f"**Epoch {epoch+1}/{epochs}** — Acc: {logs['accuracy']:.4f}"
-            )
-            logs_data.append({
-                "Epoch": epoch + 1,
-                "Accuracy": logs["accuracy"],
-                "Val Accuracy": logs.get("val_accuracy", 0),
-            })
-            df = pd.DataFrame(logs_data)
-            fig = px.line(df, x="Epoch", y=["Accuracy", "Val Accuracy"],
-                          template="plotly_white",
-                          color_discrete_sequence=[Colors.PRIMARY, Colors.ACCENT])
-            fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), height=250)
-            log_text.plotly_chart(fig, use_container_width=True)
+    for epoch in range(epochs):
+        model.train()
+        running_correct = 0
+        running_total = 0
 
-    model.fit(X_train, y_train, validation_data=(X_val, y_val),
-              batch_size=batch_size, epochs=epochs,
-              callbacks=[StreamlitCallback()], verbose=0)
+        for batch_x, batch_y in train_loader:
+            batch_x, batch_y = batch_x.to(device), batch_y.to(device)
+            optimizer.zero_grad()
+            outputs = model(batch_x)
+            loss = criterion(outputs, batch_y)
+            loss.backward()
+            optimizer.step()
 
+            preds = torch.argmax(outputs, dim=1)
+            running_correct += (preds == batch_y).sum().item()
+            running_total += batch_y.size(0)
+
+        train_acc = running_correct / running_total
+
+        # Validation
+        model.eval()
+        with torch.no_grad():
+            val_outputs = model(X_val_t.to(device))
+            val_preds = torch.argmax(val_outputs, dim=1)
+            val_acc = (val_preds == y_val_t.to(device)).float().mean().item()
+
+        # Update UI
+        pct = 0.2 + (0.8 * ((epoch + 1) / epochs))
+        progress_bar.progress(pct)
+        status_text.markdown(
+            f"**Epoch {epoch+1}/{epochs}** — Acc: {train_acc:.4f}"
+        )
+        logs_data.append({
+            "Epoch": epoch + 1,
+            "Accuracy": train_acc,
+            "Val Accuracy": val_acc,
+        })
+        df = pd.DataFrame(logs_data)
+        fig = px.line(df, x="Epoch", y=["Accuracy", "Val Accuracy"],
+                      template="plotly_white",
+                      color_discrete_sequence=[Colors.PRIMARY, Colors.ACCENT])
+        fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), height=250)
+        log_text.plotly_chart(fig, use_container_width=True)
+
+    # Final evaluation
     status_text.markdown("**Evaluating model...**")
-    y_pred = np.argmax(model.predict(X_val, verbose=0), axis=1)
+    model.eval()
+    with torch.no_grad():
+        val_outputs = model(X_val_t.to(device))
+        y_pred = torch.argmax(val_outputs, dim=1).cpu().numpy()
+
     acc = accuracy_score(y_val, y_pred)
     prec = precision_score(y_val, y_pred, average="weighted", zero_division=0)
     rec = recall_score(y_val, y_pred, average="weighted", zero_division=0)
     f1 = f1_score(y_val, y_pred, average="weighted", zero_division=0)
 
-    model.save(str(CNN_MODEL_PATH))
+    torch.save(model.state_dict(), str(CNN_MODEL_PATH))
     joblib.dump(le, str(LABEL_ENCODER_PATH))
 
     metrics = {
@@ -182,3 +225,4 @@ def _train_classifier(db: DatabaseManager, epochs: int, batch_size: int,
     status_text.success(f"Training complete! Accuracy: {acc*100:.1f}%",
                        icon=":material/check_circle:")
     return True
+

@@ -26,7 +26,7 @@ DB_PATH: Path = DATABASE_DIR / "presence_ai.db"
 # ──────────────────────────────────────────────
 # Model Files
 # ──────────────────────────────────────────────
-CNN_MODEL_PATH: Path = MODELS_DIR / "face_recognition_cnn.h5"
+CNN_MODEL_PATH: Path = MODELS_DIR / "face_recognition_cnn.pth"
 LABEL_ENCODER_PATH: Path = MODELS_DIR / "label_encoder.joblib"
 TRAINING_METRICS_PATH: Path = MODELS_DIR / "training_metrics.json"
 FACE_DETECTOR_PROTO: Path = MODELS_DIR / "deploy.prototxt"
