@@ -90,7 +90,7 @@ def main():
         sidebar_label("System Status")
         sidebar_status("Database", "operational")
         sidebar_status("YOLOv8", "operational")
-        sidebar_status("TensorFlow", "operational")
+        sidebar_status("PyTorch", "operational")
         sidebar_status("Camera", "offline")
 
         st.markdown('<div style="height:24px;"></div>', unsafe_allow_html=True)
