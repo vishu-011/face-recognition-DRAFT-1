@@ -1,9 +1,4 @@
-"""
-Presence AI — CSS Style Generator
-====================================
-Generates a single, complete CSS stylesheet from theme tokens.
-Replaces all inline CSS, the old styles.css, and all page-level style blocks.
-"""
+"""Replaces all inline CSS, the old styles.css, and all page-level style blocks."""
 
 from frontend.theme.colors import Colors
 from frontend.theme.typography import Typography
@@ -83,12 +78,44 @@ a:hover {{
 }}
 
 /* ═══════════════════════════════════════════════════════════════
+   CUSTOM SCROLLBAR
+   ═══════════════════════════════════════════════════════════════ */
+::-webkit-scrollbar {{
+    width: 6px;
+    height: 6px;
+}}
+
+::-webkit-scrollbar-track {{
+    background: transparent;
+}}
+
+::-webkit-scrollbar-thumb {{
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius-full);
+}}
+
+::-webkit-scrollbar-thumb:hover {{
+    background: rgba(0, 0, 0, 0.2);
+}}
+
+/* Firefox scrollbar */
+* {{
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+}}
+
+/* ═══════════════════════════════════════════════════════════════
    STREAMLIT OVERRIDES
    ═══════════════════════════════════════════════════════════════ */
 
-/* App Background */
+/* App Background — subtle gradient blobs + faint dot grid */
 .stApp {{
     background-color: var(--bg-color) !important;
+    background-image:
+        radial-gradient(ellipse at 15% 20%, rgba(37, 99, 235, 0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 80%, rgba(79, 70, 229, 0.02) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.008) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 24px 24px !important;
 }}
 
 /* Hide Streamlit Header & Footer */
@@ -108,10 +135,14 @@ footer {{
     animation: presenceFadeIn 0.35s ease-out forwards;
 }}
 
-/* Sidebar */
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR — Glass
+   ═══════════════════════════════════════════════════════════════ */
 [data-testid="stSidebar"] {{
-    background-color: var(--surface) !important;
-    border-right: 1px solid var(--border) !important;
+    background: rgba(255, 255, 255, 0.6) !important;
+    backdrop-filter: blur({Colors.GLASS_BLUR}) !important;
+    -webkit-backdrop-filter: blur({Colors.GLASS_BLUR}) !important;
+    border-right: 1px solid rgba(0, 0, 0, 0.05) !important;
 }}
 
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {{
@@ -119,8 +150,59 @@ footer {{
     font-size: var(--text-caption);
 }}
 
+/* Sidebar Profile */
+.pai-sidebar-profile {{
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+}}
+
+.pai-sidebar-profile-name {{
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-body-sm);
+    color: var(--text-primary);
+}}
+
+.pai-sidebar-profile-role {{
+    font-size: var(--text-tiny);
+    color: var(--text-tertiary);
+}}
+
+/* Sidebar Labels */
+.pai-sidebar-label {{
+    font-size: var(--text-micro);
+    font-weight: var(--weight-semibold);
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+    padding: var(--space-4) var(--space-4) var(--space-2);
+}}
+
+/* Sidebar Status Indicators */
+.pai-sidebar-status {{
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-4);
+    font-size: var(--text-small);
+    color: var(--text-secondary);
+}}
+
+/* Sidebar Radio Nav — Clean active state */
+[data-testid="stSidebar"] [role="radiogroup"] label {{
+    padding: var(--space-2) var(--space-4) !important;
+    border-radius: var(--radius-sm) !important;
+    margin-bottom: 2px !important;
+    transition: {Spacing.TRANSITION_FAST};
+    font-size: var(--text-caption) !important;
+}}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {{
+    background-color: var(--surface-hover) !important;
+}}
+
 /* ═══════════════════════════════════════════════════════════════
-   TOP NAVBAR
+   TOP NAVBAR — Glass
    ═══════════════════════════════════════════════════════════════ */
 .pai-navbar {{
     position: fixed;
@@ -128,13 +210,15 @@ footer {{
     left: 0;
     right: 0;
     height: 56px;
-    background-color: var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: {Colors.GLASS_BG};
+    backdrop-filter: blur({Colors.GLASS_BLUR});
+    -webkit-backdrop-filter: blur({Colors.GLASS_BLUR});
+    border-bottom: 1px solid {Colors.GLASS_BORDER};
     z-index: var(--z-top);
     display: flex;
     align-items: center;
     padding: 0 var(--space-6);
-    box-shadow: var(--shadow-sm);
+    box-shadow: {Spacing.SHADOW_SM};
     justify-content: space-between;
     animation: presenceSlideDown 0.4s ease-out forwards;
 }}
@@ -230,7 +314,7 @@ footer {{
 }}
 
 /* ═══════════════════════════════════════════════════════════════
-   CARDS
+   CARDS — Clean white surfaces, NO glass
    ═══════════════════════════════════════════════════════════════ */
 .pai-card,
 div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > span.pai-card-marker) {{
@@ -239,13 +323,14 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     border-radius: var(--radius-md);
     padding: var(--space-6);
     box-shadow: var(--shadow-card);
-    transition: {Spacing.TRANSITION_BASE};
+    transition: {Spacing.TRANSITION_FAST};
     animation: presenceFadeIn 0.4s ease-out forwards, presenceSlideUp 0.4s ease-out forwards;
 }}
 
 .pai-card:hover,
 div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > span.pai-card-marker):hover {{
     box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
 }}
 
 .pai-card-header {{
@@ -265,15 +350,16 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
 }}
 
 /* ═══════════════════════════════════════════════════════════════
-   METRIC CARDS
+   METRIC CARDS — Accent strip for visual rhythm
    ═══════════════════════════════════════════════════════════════ */
 .pai-metric {{
     background-color: var(--surface);
     border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
     border-radius: var(--radius-md);
     padding: var(--space-5);
     box-shadow: var(--shadow-card);
-    transition: {Spacing.TRANSITION_BASE};
+    transition: {Spacing.TRANSITION_FAST};
     animation: presenceFadeIn 0.4s ease-out forwards, presenceSlideUp 0.4s ease-out forwards;
 }}
 
@@ -316,10 +402,11 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
 [data-testid="metric-container"] {{
     background-color: var(--surface) !important;
     border: 1px solid var(--border) !important;
+    border-left: 3px solid var(--primary) !important;
     border-radius: var(--radius-md) !important;
     padding: var(--space-5) !important;
     box-shadow: var(--shadow-card) !important;
-    transition: {Spacing.TRANSITION_BASE};
+    transition: {Spacing.TRANSITION_FAST};
 }}
 
 [data-testid="metric-container"]:hover {{
@@ -342,7 +429,7 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
 }}
 
 /* ═══════════════════════════════════════════════════════════════
-   BADGES
+   BADGES — Rounded pills, soft backgrounds
    ═══════════════════════════════════════════════════════════════ */
 .pai-badge {{
     display: inline-flex;
@@ -457,7 +544,7 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     background-color: var(--surface) !important;
     color: var(--text-primary) !important;
     transition: {Spacing.TRANSITION_FAST} !important;
-    box-shadow: var(--shadow-sm) !important;
+    box-shadow: {Spacing.SHADOW_SM} !important;
     font-size: var(--text-caption) !important;
 }}
 
@@ -465,7 +552,7 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     border-color: var(--border-hover) !important;
     background-color: var(--surface-hover) !important;
     transform: translateY(-1px);
-    box-shadow: var(--shadow-md) !important;
+    box-shadow: {Spacing.SHADOW_MD} !important;
 }}
 
 .stButton > button:active {{
@@ -481,7 +568,7 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
 
 .stButton > button[kind="primary"]:hover {{
     box-shadow: {Spacing.SHADOW_PRIMARY_BUTTON_HOVER} !important;
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }}
 
 .stButton > button[kind="primary"] p {{
@@ -490,7 +577,7 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
 }}
 
 /* ═══════════════════════════════════════════════════════════════
-   FORM INPUTS (Streamlit overrides)
+   FORM INPUTS (Streamlit overrides) — Focus glow
    ═══════════════════════════════════════════════════════════════ */
 .stTextInput > div > div > input,
 .stNumberInput > div > div > input {{
@@ -502,19 +589,30 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     transition: {Spacing.TRANSITION_FAST} !important;
 }}
 
+.stTextInput > div > div > input:hover,
+.stNumberInput > div > div > input:hover {{
+    border-color: var(--border-hover) !important;
+}}
+
 .stTextInput > div > div > input:focus,
 .stNumberInput > div > div > input:focus {{
-    border-color: var(--border-focus) !important;
-    box-shadow: 0 0 0 2px var(--primary-subtle) !important;
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1) !important;
+    outline: none !important;
 }}
 
 .stSelectbox > div > div > div {{
     border-radius: var(--radius-sm) !important;
     border: 1px solid var(--border) !important;
+    transition: {Spacing.TRANSITION_FAST} !important;
+}}
+
+.stSelectbox > div > div > div:hover {{
+    border-color: var(--border-hover) !important;
 }}
 
 /* ═══════════════════════════════════════════════════════════════
-   DATA TABLES
+   DATA TABLES — Professional data grid
    ═══════════════════════════════════════════════════════════════ */
 .stDataFrame {{
     border: 1px solid var(--border) !important;
@@ -522,6 +620,14 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     overflow: hidden;
     background-color: var(--surface);
     box-shadow: var(--shadow-card) !important;
+}}
+
+/* ═══════════════════════════════════════════════════════════════
+   PLOTLY CHARTS — Rounded containers
+   ═══════════════════════════════════════════════════════════════ */
+[data-testid="stPlotlyChart"] {{
+    border-radius: var(--radius-md);
+    overflow: hidden;
 }}
 
 /* ═══════════════════════════════════════════════════════════════
@@ -556,7 +662,40 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
 }}
 
 /* ═══════════════════════════════════════════════════════════════
-   EMPTY STATE
+   TERMINAL LOG BLOCK
+   ═══════════════════════════════════════════════════════════════ */
+.pai-terminal {{
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    line-height: 1.7;
+    background: #0F172A;
+    color: #94A3B8;
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROGRESS BAR
+   ═══════════════════════════════════════════════════════════════ */
+.pai-progress-bar-bg {{
+    width: 100%;
+    height: 6px;
+    background: var(--neutral-bg);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}}
+
+.pai-progress-bar-fill {{
+    height: 100%;
+    background: {Colors.GRADIENT_BUTTON};
+    border-radius: var(--radius-full);
+    transition: width 0.3s ease-in-out;
+}}
+
+/* ═══════════════════════════════════════════════════════════════
+   EMPTY STATE — Subtle, not jarring
    ═══════════════════════════════════════════════════════════════ */
 .pai-empty-state {{
     display: flex;
@@ -566,9 +705,9 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     padding: var(--space-12) var(--space-6);
     text-align: center;
     color: var(--text-tertiary);
-    border: 2px dashed var(--border);
+    border: 1px dashed var(--border);
     border-radius: var(--radius-md);
-    background: var(--bg-color);
+    background: var(--surface-secondary);
 }}
 
 .pai-empty-state-icon {{
@@ -587,5 +726,57 @@ div[data-testid="stVerticalBlock"]:has(> div.element-container > div.stHtml > sp
     font-size: var(--text-caption);
     color: var(--text-tertiary);
     max-width: 320px;
+}}
+
+/* ═══════════════════════════════════════════════════════════════
+   KEYFRAME ANIMATIONS
+   ═══════════════════════════════════════════════════════════════ */
+@keyframes presenceFadeIn {{
+    from {{ opacity: 0; }}
+    to {{ opacity: 1; }}
+}}
+
+@keyframes presenceSlideUp {{
+    from {{ transform: translateY(8px); }}
+    to {{ transform: translateY(0); }}
+}}
+
+@keyframes presenceSlideDown {{
+    from {{ transform: translateY(-8px); }}
+    to {{ transform: translateY(0); }}
+}}
+
+@keyframes presenceSlideIn {{
+    from {{ opacity: 0; transform: translateX(20px); }}
+    to {{ opacity: 1; transform: translateX(0); }}
+}}
+
+@keyframes presencePulse {{
+    0%, 100% {{ opacity: 1; }}
+    50% {{ opacity: 0.5; }}
+}}
+
+.pai-animate-pulse {{
+    animation: presencePulse 2s ease-in-out infinite;
+}}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {{
+    .main .block-container {{
+        padding-top: 4rem !important;
+        padding-left: var(--space-4) !important;
+        padding-right: var(--space-4) !important;
+    }}
+    .pai-navbar {{
+        padding: 0 var(--space-4);
+    }}
+    .pai-hero {{
+        padding: var(--space-6);
+    }}
+    .pai-hero-title {{
+        font-size: var(--text-h2);
+    }}
 }}
 """

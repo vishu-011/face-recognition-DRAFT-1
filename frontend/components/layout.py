@@ -1,9 +1,4 @@
-"""
-Presence AI — Layout Components
-=================================
-Standardized page structure components.
-Every page uses these instead of raw st.markdown.
-"""
+"""Every page uses these instead of raw st.markdown."""
 
 import streamlit as st
 from frontend.theme.icons import icon

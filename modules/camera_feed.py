@@ -56,7 +56,7 @@ def render_registration_capture(db: DatabaseManager, student_id: str, dept: str,
         db.update_student_dataset(student_id, captured, str(dataset_path))
         st.success(f"Successfully captured {captured} images!", icon=":material/check_circle:")
 
-def run_camera_feed(frame_window, fps_ui, faces_ui, status_ui, mode="test", db=None, log_ui=None):
+def run_camera_feed(frame_window, fps_ui, faces_ui, status_ui, mode="test", db=None, log_ui=None, gauge_ui=None):
     """Generic camera loop handling YOLO detection and recognition."""
     recognizer = get_face_recognizer()
     cap = cv2.VideoCapture(0)
@@ -100,6 +100,11 @@ def run_camera_feed(frame_window, fps_ui, faces_ui, status_ui, mode="test", db=N
                     if marked and log_ui:
                         with log_ui:
                             st.success(f"{student['name']} marked present!", icon=":material/check_circle:")
+                            
+            if gauge_ui and conf > 0:
+                from frontend.ui.charts import ui_confidence_gauge
+                with gauge_ui:
+                    ui_confidence_gauge(conf * 100)
         
         # UI Updates
         frame_window.image(cv2.cvtColor(display, cv2.COLOR_BGR2RGB))

@@ -1,8 +1,4 @@
-"""
-Presence AI — Settings Page (V2)
-===================================
-Application configuration with organized panels.
-"""
+"""Application configuration with organized panels."""
 
 import streamlit as st
 from database import DatabaseManager

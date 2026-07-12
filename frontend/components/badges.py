@@ -1,8 +1,4 @@
-"""
-Presence AI — Badge Components
-================================
-Status badges and status dots for consistent visual indicators.
-"""
+"""Status badges and status dots for consistent visual indicators."""
 
 from frontend.theme.colors import Colors
 

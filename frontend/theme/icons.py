@@ -1,13 +1,4 @@
-"""
-Presence AI — Lucide Icon System
-==================================
-Complete SVG icon library. Every icon used across the application
-is defined here. No emojis. No missing icons.
-
-Usage:
-    from frontend.theme.icons import icon
-    icon("dashboard", size=20, color="#2563EB")
-"""
+"""icon("dashboard", size=20, color="#2563EB")"""
 
 
 def icon(name: str, size: int = 20, color: str = "currentColor") -> str:

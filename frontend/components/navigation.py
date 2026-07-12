@@ -1,8 +1,4 @@
-"""
-Presence AI — Navigation Components
-======================================
-Top navbar and sidebar components.
-"""
+"""Top navbar and sidebar components."""
 
 import streamlit as st
 from datetime import datetime

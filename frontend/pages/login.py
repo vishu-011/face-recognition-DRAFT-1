@@ -1,8 +1,4 @@
-"""
-Presence AI — Login Page (V2)
-================================
-Complete rebuild. Master grid layout for pixel-perfect alignment.
-"""
+"""Complete rebuild. Master grid layout for pixel-perfect alignment."""
 
 import base64
 import streamlit as st

@@ -1,8 +1,4 @@
-"""
-Presence AI — Camera Page (V2)
-=================================
-Security monitoring interface with live feed and telemetry.
-"""
+"""Security monitoring interface with live feed and telemetry."""
 
 import streamlit as st
 from database import DatabaseManager

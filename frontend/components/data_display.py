@@ -1,8 +1,4 @@
-"""
-Presence AI — Data Display Components
-========================================
-Empty states, data tables, and data formatting utilities.
-"""
+"""Empty states, data tables, and data formatting utilities."""
 
 import streamlit as st
 from frontend.theme.icons import icon

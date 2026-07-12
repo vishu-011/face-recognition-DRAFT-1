@@ -1,8 +1,4 @@
-"""
-Presence AI — Training Page (V2)
-===================================
-ML training dashboard with configuration and live monitoring.
-"""
+"""ML training dashboard with configuration and live monitoring."""
 
 import streamlit as st
 import numpy as np

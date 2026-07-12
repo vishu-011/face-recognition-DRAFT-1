@@ -1,8 +1,4 @@
-"""
-Presence AI — Feedback Components
-====================================
-Toasts, loading screens, skeleton loaders, progress indicators.
-"""
+"""Toasts, loading screens, skeleton loaders, progress indicators."""
 
 import streamlit as st
 from frontend.theme.icons import icon

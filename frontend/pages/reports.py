@@ -1,27 +1,24 @@
-"""
-Presence AI — Reports Page (V2)
-==================================
-Professional reporting with filters, charts, and export.
-"""
+"""Professional reporting with filters, charts, and export."""
 
 import streamlit as st
 import pandas as pd
 import plotly.express as px
 from database import DatabaseManager
-from frontend.components.layout import page_header, section_header, ui_card, spacer
-from frontend.components.data_display import empty_state
+from frontend.ui.layout import ui_page_header, ui_section_header, ui_spacer
+from frontend.ui.feedback import ui_empty_state
+from frontend.ui.charts import ui_attendance_heatmap
+from frontend.ui.tables import ui_data_table
 from frontend.theme.colors import Colors
-
 
 def render_reports_page(db: DatabaseManager):
     """Render the reports and export page."""
-    page_header("Attendance Reports",
+    ui_page_header("Attendance Reports",
                 "Generate, view, and export comprehensive attendance data.",
                 "file-text")
 
     # ── Filters ──
-    section_header("Report Filters", "filter")
-    with ui_card():
+    ui_section_header("Report Filters", "filter")
+    with st.container(border=True):
         col_f1, col_f2, col_f3, col_f4 = st.columns(4)
         with col_f1:
             date_range = st.date_input("Date Range", [])
@@ -34,12 +31,12 @@ def render_reports_page(db: DatabaseManager):
         with col_f4:
             search_query = st.text_input("Search Student", placeholder="Name or ID...")
 
-    spacer()
+    ui_spacer()
 
     # ── Data ──
     records = db.get_attendance()
     if not records:
-        empty_state("No attendance records found",
+        ui_empty_state("No attendance records found",
                     "Attendance data will populate once sessions are recorded.",
                     "file-text")
         return
@@ -55,27 +52,19 @@ def render_reports_page(db: DatabaseManager):
 
     with col1:
         # ── Heatmap ──
-        section_header("Attendance Heatmap", "grid")
-        trend = df.groupby("date").size().reset_index(name="Count")
-        fig = px.bar(trend, x="date", y="Count", template="plotly_white",
-                     color="Count", color_continuous_scale="Blues")
-        fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), height=300)
-        st.plotly_chart(fig, use_container_width=True)
+        ui_section_header("Attendance Heatmap", "grid")
+        ui_attendance_heatmap(df)
 
-        spacer("16px")
+        ui_spacer("16px")
 
         # ── Detailed Records ──
-        section_header("Detailed Records", "table")
-        st.dataframe(
-            df[["date", "time", "student_id", "name", "subject", "confidence"]],
-            use_container_width=True,
-            hide_index=True,
-        )
+        ui_section_header("Detailed Records", "table")
+        ui_data_table(df, columns=["date", "time", "student_id", "name", "subject", "confidence"])
 
     with col2:
         # ── Export Actions ──
-        section_header("Export Actions", "download")
-        with ui_card():
+        ui_section_header("Export Actions", "download")
+        with st.container(border=True):
             csv = df.to_csv(index=False).encode("utf-8")
             st.download_button(
                 label="Export as CSV", data=csv,
@@ -88,13 +77,14 @@ def render_reports_page(db: DatabaseManager):
             st.button("Print Report", use_container_width=True,
                       icon=":material/print:")
 
-        spacer("16px")
+        ui_spacer("16px")
 
         # ── Top Performers ──
-        section_header("Top Performers", "award")
-        with ui_card():
+        ui_section_header("Top Performers", "award")
+        with st.container(border=True):
             top = (df.groupby(["student_id", "name"]).size()
                    .reset_index(name="Days Present")
                    .sort_values(by="Days Present", ascending=False)
                    .head(5))
-            st.dataframe(top, use_container_width=True, hide_index=True)
+            ui_data_table(top)
+

@@ -1,9 +1,4 @@
-"""
-Presence AI — Analytics Page (V2)
-====================================
-Executive analytics dashboard with real data where available.
-"""
-
+"""Executive analytics dashboard."""
 import streamlit as st
 import pandas as pd
 import numpy as np

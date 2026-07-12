@@ -1,8 +1,4 @@
-"""
-Presence AI — Typography System
-================================
-Inter font family with a consistent type scale.
-"""
+"""Inter font family with a consistent type scale."""
 
 
 class Typography:
@@ -13,8 +9,8 @@ class Typography:
     FONT_MONO = "'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace"
 
     # ── Size Scale ──
-    SIZE_DISPLAY = "2.5rem"      # 40px — Hero titles
-    SIZE_H1 = "2rem"             # 32px — Page titles
+    SIZE_DISPLAY = "2.25rem"     # 36px — Hero titles (tighter than 40px)
+    SIZE_H1 = "1.875rem"         # 30px — Page titles (tighter than 32px)
     SIZE_H2 = "1.5rem"           # 24px — Section headers
     SIZE_H3 = "1.25rem"          # 20px — Card headers
     SIZE_H4 = "1.125rem"         # 18px — Subheadings
@@ -35,13 +31,13 @@ class Typography:
 
     # ── Line Height ──
     LINE_HEIGHT_TIGHT = "1.2"
-    LINE_HEIGHT_NORMAL = "1.5"
+    LINE_HEIGHT_NORMAL = "1.6"
     LINE_HEIGHT_RELAXED = "1.625"
 
     # ── Letter Spacing ──
     TRACKING_TIGHT = "-0.02em"
     TRACKING_NORMAL = "0"
-    TRACKING_WIDE = "0.05em"
+    TRACKING_WIDE = "0.06em"
     TRACKING_WIDER = "0.1em"
 
     @classmethod

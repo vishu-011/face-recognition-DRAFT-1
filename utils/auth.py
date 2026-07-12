@@ -1,9 +1,4 @@
-"""
-Presence AI — Authentication Manager
-========================================
-Secure login with hashed passwords, role-based access,
-and Streamlit session state management.
-"""
+"""and Streamlit session state management."""
 
 import streamlit as st
 from typing import Optional, Dict

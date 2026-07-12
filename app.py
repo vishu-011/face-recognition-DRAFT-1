@@ -1,8 +1,4 @@
-"""
-Presence AI — Application Entry Point (V2)
-=============================================
-Thin routing shell. All UI lives in frontend/.
-"""
+"""Thin routing shell. All UI lives in frontend/."""
 
 import sys
 # Triggering hot-reload for enterprise UI update
@@ -13,7 +9,7 @@ if sys.platform == "win32":
 import streamlit as st
 from database import DatabaseManager
 from utils.auth import AuthManager
-from config import APP_NAME
+from constants import APP_NAME
 from frontend.theme.styles import generate_css
 
 # ── Page Config ──
@@ -63,35 +59,32 @@ def main():
     </style>""", unsafe_allow_html=True)
 
     # Top Navbar
-    from frontend.components.navigation import top_navbar, sidebar_profile, sidebar_label, sidebar_status
-    top_navbar(username, role)
+    from frontend.ui import ui_top_navbar, ui_sidebar_profile, ui_sidebar_label, ui_sidebar_status
+    from constants import PAGES, STATUS_OPERATIONAL, STATUS_OFFLINE
+    
+    ui_top_navbar(username, role)
 
     # Sidebar
     with st.sidebar:
-        sidebar_profile(username, role)
-        sidebar_label("Main Menu")
+        ui_sidebar_profile(username, role)
+        ui_sidebar_label("Main Menu")
 
-        pages = {
-            ":material/dashboard: Dashboard": "dashboard",
-            ":material/group: Students": "students",
-            ":material/folder: Dataset": "dataset",
-            ":material/videocam: Camera": "camera",
-            ":material/memory: Training": "training",
-            ":material/check_circle: Attendance": "attendance",
-            ":material/description: Reports": "reports",
-            ":material/analytics: Analytics": "analytics",
-            ":material/desktop_windows: System Monitor": "monitor",
-            ":material/settings: Settings": "settings",
-        }
+        # Map pages dictionary to radio options
+        page_options = [f"{v['icon']} {v['label']}" for v in PAGES.values()]
+        selected = st.radio("Navigation", page_options, label_visibility="collapsed")
+        
+        # Reverse lookup page key
+        page_key = "dashboard"
+        for k, v in PAGES.items():
+            if selected == f"{v['icon']} {v['label']}":
+                page_key = k
+                break
 
-        selected = st.radio("Navigation", list(pages.keys()), label_visibility="collapsed")
-        page_key = pages[selected]
-
-        sidebar_label("System Status")
-        sidebar_status("Database", "operational")
-        sidebar_status("YOLOv8", "operational")
-        sidebar_status("PyTorch", "operational")
-        sidebar_status("Camera", "offline")
+        ui_sidebar_label("System Status")
+        ui_sidebar_status("Database", STATUS_OPERATIONAL)
+        ui_sidebar_status("YOLOv8", STATUS_OPERATIONAL)
+        ui_sidebar_status("PyTorch", STATUS_OPERATIONAL)
+        ui_sidebar_status("Camera", STATUS_OFFLINE)
 
         st.markdown('<div style="height:24px;"></div>', unsafe_allow_html=True)
         if st.button("Logout", use_container_width=True, icon=":material/logout:"):
@@ -100,13 +93,13 @@ def main():
 
     # ── Page Router ──
     if page_key == "dashboard":
-        from frontend.pages.dashboard import render_dashboard
+        from frontend.pages.dashboard.index import render_dashboard
         render_dashboard(db)
     elif page_key == "students":
-        from frontend.pages.students import render_students_page
+        from frontend.pages.students.index import render_students_page
         render_students_page(db)
     elif page_key == "dataset":
-        from frontend.pages.dataset import render_dataset_manager
+        from frontend.pages.dataset.index import render_dataset_manager
         render_dataset_manager(db)
     elif page_key == "camera":
         from frontend.pages.camera import render_camera_page

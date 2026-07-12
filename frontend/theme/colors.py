@@ -1,9 +1,4 @@
-"""
-Presence AI — Color System
-===========================
-Centralized color palette. Every color used in the application
-must be referenced from this module. No hardcoded hex values elsewhere.
-"""
+"""must be referenced from this module. No hardcoded hex values elsewhere."""
 
 
 class Colors:
@@ -24,49 +19,56 @@ class Colors:
     ACCENT_LIGHT = "#CFFAFE"
 
     # ── Surfaces ──
-    BG = "#F8FAFC"
+    BG = "#FAFBFC"
     SURFACE = "#FFFFFF"
-    SURFACE_HOVER = "#F1F5F9"
+    SURFACE_HOVER = "#F4F5F7"
     SURFACE_ELEVATED = "#FFFFFF"
+    SURFACE_SECONDARY = "#F9FAFB"
+    SURFACE_TERTIARY = "#F3F4F6"
     SURFACE_DARK = "#0F172A"
 
+    # ── Glass ──
+    GLASS_BG = "rgba(255, 255, 255, 0.55)"
+    GLASS_BORDER = "rgba(255, 255, 255, 0.20)"
+    GLASS_BLUR = "18px"
+
     # ── Borders ──
-    BORDER = "#E2E8F0"
-    BORDER_HOVER = "#CBD5E1"
+    BORDER = "#EAEDF0"
+    BORDER_HOVER = "#D0D5DD"
     BORDER_FOCUS = "#2563EB"
 
     # ── Text ──
-    TEXT_PRIMARY = "#0F172A"
-    TEXT_SECONDARY = "#64748B"
-    TEXT_TERTIARY = "#94A3B8"
+    TEXT_PRIMARY = "#111827"
+    TEXT_SECONDARY = "#6B7280"
+    TEXT_TERTIARY = "#9CA3AF"
     TEXT_INVERSE = "#FFFFFF"
     TEXT_LINK = "#2563EB"
 
     # ── Status ──
-    SUCCESS = "#22C55E"
-    SUCCESS_BG = "#DCFCE7"
+    SUCCESS = "#16A34A"
+    SUCCESS_BG = "#F0FDF4"
     SUCCESS_TEXT = "#166534"
 
-    WARNING = "#F59E0B"
-    WARNING_BG = "#FEF3C7"
+    WARNING = "#D97706"
+    WARNING_BG = "#FFFBEB"
     WARNING_TEXT = "#92400E"
 
-    DANGER = "#EF4444"
-    DANGER_BG = "#FEE2E2"
+    DANGER = "#DC2626"
+    DANGER_BG = "#FEF2F2"
     DANGER_TEXT = "#991B1B"
 
     INFO = "#3B82F6"
-    INFO_BG = "#DBEAFE"
+    INFO_BG = "#EFF6FF"
     INFO_TEXT = "#1E40AF"
 
-    NEUTRAL = "#64748B"
-    NEUTRAL_BG = "#F1F5F9"
-    NEUTRAL_TEXT = "#475569"
+    NEUTRAL = "#6B7280"
+    NEUTRAL_BG = "#F3F4F6"
+    NEUTRAL_TEXT = "#4B5563"
 
     # ── Gradients ──
-    GRADIENT_BRAND = "linear-gradient(135deg, #2563EB 0%, #4F46E5 50%, #06B6D4 100%)"
-    GRADIENT_PRIMARY = "linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)"
-    GRADIENT_BUTTON = "linear-gradient(90deg, #2563EB, #4F46E5)"
+    GRADIENT_BRAND = "linear-gradient(135deg, #2563EB 0%, #3B82F6 50%, #06B6D4 100%)"
+    GRADIENT_PRIMARY = "linear-gradient(135deg, #2563EB 0%, #3B82F6 100%)"
+    GRADIENT_BUTTON = "linear-gradient(135deg, #2563EB, #1D4ED8)"
 
     # ── Overlays ──
     OVERLAY_LIGHT = "rgba(255, 255, 255, 0.1)"
@@ -90,7 +92,11 @@ class Colors:
     --bg-color: {cls.BG};
     --surface: {cls.SURFACE};
     --surface-hover: {cls.SURFACE_HOVER};
+    --surface-secondary: {cls.SURFACE_SECONDARY};
+    --surface-tertiary: {cls.SURFACE_TERTIARY};
     --surface-dark: {cls.SURFACE_DARK};
+    --glass-bg: {cls.GLASS_BG};
+    --glass-border: {cls.GLASS_BORDER};
     --border: {cls.BORDER};
     --border-hover: {cls.BORDER_HOVER};
     --border-focus: {cls.BORDER_FOCUS};

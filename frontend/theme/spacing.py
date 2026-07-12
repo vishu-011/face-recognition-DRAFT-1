@@ -1,14 +1,10 @@
-"""
-Presence AI — Spacing & Layout System
-=======================================
-4px-based spacing scale, border radii, shadows, transitions.
-"""
+"""8-point spacing scale, border radii, layered shadows, transitions."""
 
 
 class Spacing:
     """Design token spacing and layout system."""
 
-    # ── Spacing Scale (4px base) ──
+    # ── Spacing Scale (8px base, with 4px half-steps) ──
     SPACE_0 = "0"
     SPACE_1 = "4px"
     SPACE_2 = "8px"
@@ -25,29 +21,28 @@ class Spacing:
 
     # ── Border Radius ──
     RADIUS_NONE = "0"
-    RADIUS_SM = "6px"
-    RADIUS_MD = "10px"
+    RADIUS_SM = "8px"
+    RADIUS_MD = "12px"
     RADIUS_LG = "16px"
     RADIUS_XL = "24px"
     RADIUS_FULL = "9999px"
 
-    # ── Shadows ──
+    # ── Shadows (layered for depth, not darkness) ──
     SHADOW_NONE = "none"
-    SHADOW_SM = "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
-    SHADOW_MD = "0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04)"
-    SHADOW_LG = "0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04)"
-    SHADOW_XL = "0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.03)"
-    SHADOW_CARD = "0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04)"
-    SHADOW_CARD_HOVER = "0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04)"
-    SHADOW_BUTTON = "0 1px 2px 0 rgba(37, 99, 235, 0.05)"
-    SHADOW_PRIMARY_BUTTON = "0 4px 12px rgba(37, 99, 235, 0.2)"
-    SHADOW_PRIMARY_BUTTON_HOVER = "0 8px 20px rgba(37, 99, 235, 0.3)"
+    SHADOW_SM = "0 1px 2px 0 rgba(0, 0, 0, 0.04)"
+    SHADOW_MD = "0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 4px 6px -1px rgba(0, 0, 0, 0.04)"
+    SHADOW_LG = "0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.06)"
+    SHADOW_XL = "0 8px 10px -4px rgba(0, 0, 0, 0.04), 0 20px 25px -5px rgba(0, 0, 0, 0.07)"
+    SHADOW_CARD = "0 0 0 1px rgba(0, 0, 0, 0.03), 0 1px 3px 0 rgba(0, 0, 0, 0.04)"
+    SHADOW_CARD_HOVER = "0 0 0 1px rgba(0, 0, 0, 0.03), 0 4px 12px -4px rgba(0, 0, 0, 0.08)"
+    SHADOW_BUTTON = "0 1px 2px 0 rgba(0, 0, 0, 0.04)"
+    SHADOW_PRIMARY_BUTTON = "0 1px 2px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(37, 99, 235, 0.16)"
+    SHADOW_PRIMARY_BUTTON_HOVER = "0 2px 4px rgba(37, 99, 235, 0.15), 0 8px 20px rgba(37, 99, 235, 0.2)"
 
-    # ── Transitions ──
-    TRANSITION_FAST = "all 0.15s ease"
-    TRANSITION_BASE = "all 0.2s ease"
-    TRANSITION_SLOW = "all 0.3s ease"
-    TRANSITION_SPRING = "all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)"
+    # ── Transitions (180ms ease-in-out per spec, no bounce) ──
+    TRANSITION_FAST = "all 0.18s ease-in-out"
+    TRANSITION_BASE = "all 0.2s ease-in-out"
+    TRANSITION_SLOW = "all 0.3s ease-in-out"
 
     # ── Z-Index Scale ──
     Z_BASE = "1"

@@ -1,8 +1,4 @@
-"""
-Presence AI — Card Components
-================================
-Specialized card variants: metric cards, hero banner, system health.
-"""
+"""Specialized card variants: metric cards, hero banner, system health."""
 
 import streamlit as st
 from frontend.theme.icons import icon
