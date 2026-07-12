@@ -7,7 +7,6 @@ Split-view registration with form and camera capture.
 import streamlit as st
 from database import DatabaseManager
 from utils.helpers import generate_student_id
-from modules.camera_feed import render_registration_capture
 from frontend.components.layout import page_header, section_header, ui_card, spacer
 from frontend.components.data_display import camera_placeholder
 
@@ -89,6 +88,7 @@ def render_students_page(db: DatabaseManager):
                     icon=":material/check_circle:",
                 )
                 num_images = st.slider("Images to Capture", 10, 100, 50)
+                from modules.camera_feed import render_registration_capture
                 render_registration_capture(
                     db,
                     curr_student["id"],

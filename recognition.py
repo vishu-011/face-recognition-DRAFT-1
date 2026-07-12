@@ -1,4 +1,3 @@
-import cv2
 import numpy as np
 import torch
 import torch.nn as nn
@@ -64,6 +63,7 @@ class FaceRecognizer:
     """Handles face detection (YOLOv8) and recognition (PyTorch CNN)."""
 
     def __init__(self):
+        import cv2
         # Initialize YOLOv8 for detection (using standard nano model)
         # Suppress ultralytics verbose logging
         self.yolo_model = YOLO("yolov8n.pt", verbose=False)
@@ -132,6 +132,7 @@ class FaceRecognizer:
 
     def preprocess_image(self, image: np.ndarray, face_box: Tuple[int, int, int, int]) -> Optional[np.ndarray]:
         """Crop, resize, and normalize the face image for CNN input."""
+        import cv2
         x, y, w, h = face_box
 
         # Add slight padding

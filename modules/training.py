@@ -1,5 +1,4 @@
 import streamlit as st
-import cv2
 import numpy as np
 import torch
 import torch.nn as nn
@@ -20,6 +19,7 @@ from database import DatabaseManager
 from components.ui import ui_section_header, ui_card_header
 
 def augment_image(image: np.ndarray) -> list:
+    import cv2
     augmented = [image]
     augmented.append(cv2.flip(image, 1))
     bright = np.clip(image * 1.2, 0, 1).astype(np.float32)
@@ -31,6 +31,7 @@ def augment_image(image: np.ndarray) -> list:
     return augmented
 
 def load_dataset(progress_callback=None):
+    import cv2
     images = []
     labels = []
     if not DATASET_DIR.exists(): return None, None, None

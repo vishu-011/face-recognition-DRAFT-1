@@ -14,7 +14,6 @@ import torch.optim as optim
 from torch.utils.data import TensorDataset, DataLoader
 import joblib
 import json
-import cv2
 from pathlib import Path
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import LabelEncoder
@@ -32,6 +31,7 @@ from frontend.theme.colors import Colors
 
 def _augment_image(image: np.ndarray) -> list:
     """Create augmented copies of a face image."""
+    import cv2
     augmented = [image]
     augmented.append(cv2.flip(image, 1))
     bright = np.clip(image * 1.2, 0, 1).astype(np.float32)
@@ -45,6 +45,7 @@ def _augment_image(image: np.ndarray) -> list:
 
 def _load_dataset(progress_callback=None):
     """Load and augment the face dataset."""
+    import cv2
     images, labels = [], []
     if not DATASET_DIR.exists():
         return None, None, None

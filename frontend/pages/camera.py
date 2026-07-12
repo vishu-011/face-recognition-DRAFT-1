@@ -6,7 +6,6 @@ Security monitoring interface with live feed and telemetry.
 
 import streamlit as st
 from database import DatabaseManager
-from modules.camera_feed import run_camera_feed
 from frontend.components.layout import page_header, section_header, ui_card, spacer
 
 
@@ -34,5 +33,6 @@ def render_camera_page(db: DatabaseManager):
                                use_container_width=True, icon=":material/videocam:")
 
     if start_btn:
+        from modules.camera_feed import run_camera_feed
         run_camera_feed(frame_window, fps_metric, faces_metric, status_metric,
                         mode="test", db=db)

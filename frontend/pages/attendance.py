@@ -7,7 +7,6 @@ Live attendance console with camera feed and session logs.
 import streamlit as st
 import pandas as pd
 from database import DatabaseManager
-from modules.camera_feed import run_camera_feed
 from utils.helpers import get_date_str
 from frontend.components.layout import page_header, section_header, ui_card, spacer
 from frontend.components.data_display import empty_state
@@ -47,6 +46,7 @@ def render_attendance_page(db: DatabaseManager):
                        "check-circle")
 
     if start_btn:
+        from modules.camera_feed import run_camera_feed
         run_camera_feed(
             frame_window, st.empty(), st.empty(), st.empty(),
             mode="attendance", db=db, log_ui=log_ui,
