@@ -45,6 +45,20 @@ def main():
     role = auth.get_current_role()
     username = auth.get_current_user()
 
+    if role == "student":
+        if "student_authenticated" not in st.session_state or not st.session_state["student_authenticated"]:
+            st.session_state["student_authenticated"] = True
+            st.session_state["student_id"] = username
+            student = db.get_student(username)
+            st.session_state["student_name"] = student["name"] if student else username
+            st.session_state["student_data"] = student
+            st.session_state["onboarding_completed"] = False
+            st.session_state["presence_scan_active"] = False
+            
+        from student_app import render_student_portal_main
+        render_student_portal_main(db, auth)
+        return
+
     # Remove login-active class styling if it was set
     st.markdown("""<style>
     .pai-login-active .block-container {
