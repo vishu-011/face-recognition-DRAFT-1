@@ -12,7 +12,7 @@ venv.bak/
 
 # Project specifics
 models/
-dataset/
+/dataset/
 logs/
 exports/
 *.db
