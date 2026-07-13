@@ -6,6 +6,12 @@ if sys.platform == "win32":
     import asyncio
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
+import os
+try:
+    os.system("pip uninstall -y opencv-python opencv-contrib-python")
+except:
+    pass
+
 import streamlit as st
 from database import DatabaseManager
 from utils.auth import AuthManager
