@@ -18,25 +18,26 @@ def render_attendance_page(db: DatabaseManager):
 
     with col_left:
         ui_section_header("Recognition Feed", "video")
-        frame_window = st.image([])
+        
+        from modules.camera_feed import run_camera_feed
+        run_camera_feed(mode="attendance", db=db)
         
         ui_spacer("16px")
         
         col_btn, col_gauge = st.columns([1, 1])
         with col_btn:
-            start_btn = st.button("Start Attendance Session", type="primary",
-                                use_container_width=True, icon=":material/play_circle:")
-        with col_gauge:
-            gauge_container = st.empty()
+            st.info("Ensure you grant camera permissions.")
 
     with col_right:
         ui_section_header("Session Logs", "list")
-        with st.container(border=True):
-            log_ui = st.container()
+        st.markdown("Attendance is automatically logged to the database when a face is confidently recognized in the feed.")
 
         ui_spacer("16px")
 
         ui_section_header("Today's Records", "clipboard-list")
+        if st.button("Refresh Records", icon=":material/refresh:"):
+            st.rerun()
+            
         records = db.get_attendance(start_date=get_date_str(), end_date=get_date_str())
         if records:
             df = pd.DataFrame(records)
@@ -45,10 +46,3 @@ def render_attendance_page(db: DatabaseManager):
             ui_empty_state("No attendance logged today",
                        "Start an attendance session to begin recording.",
                        "check-circle")
-
-    if start_btn:
-        from modules.camera_feed import run_camera_feed
-        run_camera_feed(
-            frame_window, st.empty(), st.empty(), st.empty(),
-            mode="attendance", db=db, log_ui=log_ui, gauge_ui=gauge_container
-        )

@@ -14,21 +14,16 @@ def render_camera_page(db: DatabaseManager):
     col1, col2 = st.columns([2.5, 1], gap="large")
 
     with col1:
-        section_header("Live Camera Feed", "video")
-        frame_window = st.image([])
+        from modules.camera_feed import run_camera_feed
+        run_camera_feed(mode="test", db=db)
 
     with col2:
-        section_header("Telemetry", "activity")
+        section_header("Instructions", "activity")
         with ui_card():
-            fps_metric = st.empty()
-            faces_metric = st.empty()
-            status_metric = st.empty()
-
-        spacer("16px")
-        start_btn = st.button("Initialize Camera", type="primary",
-                               use_container_width=True, icon=":material/videocam:")
-
-    if start_btn:
-        from modules.camera_feed import run_camera_feed
-        run_camera_feed(frame_window, fps_metric, faces_metric, status_metric,
-                        mode="test", db=db)
+            st.markdown(
+                """
+                - Click **START** on the video player to begin.
+                - Telemetry (FPS, Faces Detected) will be drawn directly on the video feed.
+                - Ensure you grant browser camera permissions.
+                """
+            )
